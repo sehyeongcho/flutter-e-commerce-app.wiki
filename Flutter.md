@@ -276,3 +276,144 @@ runApp(MyApp());
 - onTap, onDestinationSelected는 비슷한 개념입니다.
 - semanticLabel은 시각 장애인을 위한 것입니다.
 - HistoryListView 클래스는 예쁘게 꾸미고 싶다면 보면 됩니다.
+
+# Designing a Flutter UI
+
+## How to debug layout issues with the Flutter Inspector
+- 오버플로우가 발생했을 때, 코드를 변경할 수도 있지만 Flutter Inspector를 사용해 수치를 조정해볼 수 있습니다.
+
+## Building Beautiful Transitions with Material Motion for Flutter
+- 어떤 경우에 어떤 Material Motion을 사용하는 것이 적절한 지에 대해서도 이미 연구가 되어 있습니다.
+
+## Take your Flutter app from boring to beautiful
+- m3.material.io 사이트는 전세계에서 가장 많이 사용되는 디자인 시스템입니다. Guidelines 탭을 통해 앱을 보다 예쁘고 직관적이게 꾸밀 수 있습니다.
+
+## Adaptive Apps in Flutter
+- 화면 크기에 따라 레이아웃 또는 기능이 달라지는 것을 responsive하다고 합니다.
+- 화면 크기를 넘어서서 기기에 따라 레이아웃 또는 기능이 달라지는 것을 adaptive하다고 합니다.
+
+## Building a game with Flutter and Flame
+- Flutter에 Flame이라는 것을 연결하면 게임을 만들 수 있습니다.
+
+# MDC-101 Flutter: Material Components Basics
+
+## 1. Introduction
+- 이러한 디자인을 만들 것입니다.
+
+## 2. Set up your Flutter development environment
+- 환경설정입니다. 초급자를 위한 자료임을 알 수 있습니다.
+
+## 3. Download the codelab starter app
+```dart
+import 'package:flutter/material.dart'; // 다양한 버튼들이 포함되어 있는 패키지입니다.
+
+class LoginPage extends StatefulWidget { // StatefulWidget은 2개의 클래스로 구성됩니다.
+  const LoginPage({Key? key}) : super(key: key);
+
+  @override
+  _LoginPageState createState() => _LoginPageState(); // StatefulWidget을 상속받는 클래스는 State만 생성하고 아무것도 하지 않습니다. 패턴처럼 정형화되어 있기 때문에 그대로 사용하면 됩니다.
+}
+
+class _LoginPageState extends State<LoginPage> { // 본론은 이 클래스에 들어 있습니다.
+  // TODO: Add text editing controllers (101)
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold( // 한 페이지의 레이아웃을 관장합니다.
+      body: SafeArea( // notch display 때문에 가려지는 것을 적절하게 케어합니다.
+        child: ListView( // ListView는 스크롤이 가능하고, Column은 스크롤이 불가능합니다.
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          children: <Widget>[
+            const SizedBox(height: 80.0),
+            Column( // ListView 안에 Column이 쓰였습니다. 다이아몬드와 텍스트는 스크롤에 관련 없게 만들겠다는 것입니다.
+              children: <Widget>[
+                Image.asset('assets/diamond.png'),
+                const SizedBox(height: 16.0), // SizedBox를 사용해 여백을 설정하는 것이 직관적입니다.
+                const Text('SHRINE'),
+              ],
+            ),
+            const SizedBox(height: 120.0),
+            // TODO: Remove filled: true values (103)
+            // TODO: Add TextField widgets (101)
+            // TODO: Add button bar (101)
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+- TODO 주석을 다는 것은 매우 좋은 습관입니다. 잠깐 어디 다녀오는 사이에 해야 할 일을 잊어버릴 수 있는데, TODO 주석을 통해 이를 방지할 수 있기 때문입니다.
+
+## 4. Add TextField widgets
+```dart
+// TODO: Add TextField widgets (101)
+// [Name]
+TextField(
+  decoration: const InputDecoration(
+    filled: true,
+    labelText: 'Username',
+  ),
+),
+// spacer
+const SizedBox(height: 12.0),
+// [Password]
+TextField(
+  decoration: const InputDecoration(
+    filled: true,
+    labelText: 'Password',
+  ),
+  obscureText: true, // 비밀번호이므로 타이핑 할 때 가려집니다.
+),
+
+* Material 패키지 안에는 각종 디자인이 적용된 컴포넌트들이 내장되어 있습니다.
+
+<5. Add buttons>
+* 어떤 경우에 어떤 버튼을 사용해야 하는지 Buttons 페이지에서 확인할 수 있습니다.
+
+// TODO: Add button bar (101)
+OverflowBar( // children을 row 형태로 나열합니다.
+  alignment: MainAxisAlignment.end,
+  // TODO: Add a beveled rectangular border to CANCEL (103)
+  children: <Widget>[
+    // TODO: Add buttons (101)
+  ],
+),
+
+    // TODO: Add buttons (101)
+    TextButton(
+      child: const Text('CANCEL'),
+      onPressed: () { // onPressed 안에 null을 넣지 않고 익명 함수라도 넣어놓는 이유는, null을 넣을 시 이 버튼이 비활성화된 버튼으로 표시되기 때문입니다. 그러나 아직 로직만 짜지 않았을 뿐 사용할 버튼이므로 익명 함수라도 넣어서 사용할 버튼임을 표시하는 것입니다.
+        // TODO: Clear the text fields (101)
+      },
+    ),
+    // TODO: Add an elevation to NEXT (103)
+    // TODO: Add a beveled rectangular border to NEXT (103)
+    ElevatedButton(
+      child: const Text('NEXT'),
+      onPressed: () {
+    // TODO: Show the next page (101) 
+      },
+    ),
+
+  // TODO: Add text editing controllers (101)
+  final _usernameController = TextEditingController(); // Flutter에서는 View와 Controller를 합칠 수도 있고, 분리할 수도 있습니다. 그러나 분리하는 것이 관리에 용이하기 때문에 선호되는 추세입니다. 이 코드에서도 Controller를 따로 선언하고 있습니다.
+  final _passwordController = TextEditingController();
+
+// TODO: Add TextField widgets (101)
+// [Name]
+TextField(
+  controller: _usernameController, // 선언한 Controller를 추가해줍니다.
+
+    // TODO: Clear the text fields (101)
+    _usernameController.clear(); // Controller에 내장된 메소드를 사용해 로직을 구현합니다.
+    _passwordController.clear();
+
+        // TODO: Show the next page (101) 
+        Navigator.pop(context); // 새로운 페이지로 이동해야 하므로 push를 해야 할 것 같은데 왜 pop을 했을까요? 이러한 궁금증이 들었다면 이 코드가 어떻게 작성되어 있는지 전체적인 코드를 살펴야 할 때입니다.
+```
+- 페이지별로 dart 파일을 만들어놓으면 개발이 용이합니다.
+- 소스 코드가 저장된 깃헙에 가면 페이지별로 dart 파일을 나눈 것을 확인할 수 있습니다. 협업을 용이하게 하기 위함입니다.
+- 다른 사람이 작성한 코드를 이해하는 것이 중요합니다.
+- main.dart에서 최상위 위젯으로 설정한 위젯을 보기 위해서는 app.dart로 가야 합니다.
+- app.dart에서 routes table은 주소에 이름을 지정하는 것입니다. 페이지가 많아질 경우에 페이지를 구분하기 위해서도 사용하고, dynamic linking이라고 특정 페이지를 다른 사람에게 공유할 때 다른 사람이 링크를 클릭하면 특정 페이지로 들어가지게 하기 위해서도 사용합니다.
+- MaterialApp API에서 initialRoute, routes의 쓰임새를 알 수 있습니다. Flutter 팀에서는 1~4 순서대로 찾아봅니다. 그 밑에 있는 내용이 중요한데, initialRoute 링크를 타고 가면 initialRoute의 쓰임새를 알 수 있습니다. 웹페이지에 처음 접속했는데 뒤로 가기가 가능한 경우가 있습니다. 처음 접속한 웹페이지인데 어떻게 뒤로 가기가 가능한 걸까요? 바로 deep linking 방식을 사용했기 때문입니다. initialRoute에 /a/b/c를 지정했다고 가정합시다. 그러면 시스템에서는 자동으로 /, /a, /a/b, /a/b/c 순서로 스택에 push를 해줍니다. (엄청나게 빠른 속도로 push하기 때문에 스택 상 가장 위에 있는 /a/b/c 페이지가 보이게 됩니다.) 따라서 위 코드에서 next page를 보여주기 위해 pop을 하는 것입니다. initialRoute가 /login이기 때문에 시스템이 자동으로 스택에 /, /login 순서대로 push 해줍니다. 여기서 pop을 하면 /가 보입니다. 따라서 LoginPage에서 HomePage로 가기 위해 pop을 하는 것입니다.
