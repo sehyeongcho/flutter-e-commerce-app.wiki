@@ -1,4 +1,4 @@
-# 학습 내용
+## 학습 내용
 
 - Dart
   - [Basic Dart Program](https://github.com/sehyeongcho/flutter-e-commerce-app/wiki/Dart#basic-dart-program)
