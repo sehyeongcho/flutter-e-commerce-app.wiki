@@ -1,6 +1,6 @@
 Welcome to the flutter-e-commerce-app wiki!
 
-- <details><summary>Dart</summary>
+- Dart
   - [Basic Dart Program](https://github.com/sehyeongcho/flutter-e-commerce-app/wiki/Dart#basic-dart-program)
   - [Built-in types](https://github.com/sehyeongcho/flutter-e-commerce-app/wiki/Dart#built-in-types)
   - [Variables](https://github.com/sehyeongcho/flutter-e-commerce-app/wiki/Dart#variables)
@@ -16,7 +16,7 @@ Welcome to the flutter-e-commerce-app wiki!
   - [Using generic methods](https://github.com/sehyeongcho/flutter-e-commerce-app/wiki/Dart#using-generic-methods)
   - [Libraries and visibility](https://github.com/sehyeongcho/flutter-e-commerce-app/wiki/Dart#libraries-and-visibility)
   - [Asynchrony support](https://github.com/sehyeongcho/flutter-e-commerce-app/wiki/Dart#asynchrony-support)
-</details>
+
 - Firebase
   - [Introduction](https://github.com/sehyeongcho/flutter-e-commerce-app/wiki/Firebase#introduction)
   - [Cloud Firestore](https://github.com/sehyeongcho/flutter-e-commerce-app/wiki/Firebase#cloud-firestore)
