@@ -23,6 +23,65 @@
 - Cloud Firebase는 여러 데이터센터에 사본을 저장하고 있기 때문에 자연재해로 인해 데이터센터 한 곳에서 화재가 발생하더라도 다른 데이터센터에 백업이 있으므로 데이터가 손실되지 않습니다. 그리고 더 가까운 데이터센터에서 데이터를 가져올 수 있습니다. 이를 직접 구현하는 것은 매우 어려운 일이지만 Cloud Firebase에서 이미 구현한 것입니다. Cloud Firebase의 의도는 이러한 기능을 개발하는데 시간 쓰지 말고 더 생산적인 곳에 시간을 쓰라는 것입니다.
 - 개발자가 규칙을 정하면 데이터를 철저하게 봉쇄해주기 때문에 보안이 엄격한 애플리케이션도 쉽게 개발할 수 있습니다.
 
+## Get started
+- 데이터베이스에 데이터를 추가할 때 collection, document, collection(sub-collection), document, ... 순서로 추가합니다.
+- 데이터베이스에 데이터를 추가할 때 얼마나 걸릴 지 알 수 없으므로 then을 사용하여 데이터 추가가 완료되면 사용자에게 메시지를 프린트합니다.
+- 데이터베이스로부터 데이터를 가져올 때는 get을 사용합니다. 시간이 얼마나 걸릴지 알 수 없으므로 then을 사용합니다. users 안에 여러 명의 user들이 있을 수 있으므로 반복문을 사용합니다.
+- 로그인을 했을 때만 read, write를 허용해주는 코드입니다. 이전에는 개발자가 모든 위험 요소를 직접 방어해야 했는데 이제는 Rules를 세움으로 방어할 수 있습니다.
+
+## Data model
+- 같은 collection 안에서 각 document의 이름은 고유해야 합니다.
+- alovelace라는 document에 3개의 데이터가 map 형식으로 저장되어 있습니다.
+- map 안에 map을 넣을 수 있습니다. value 자리에 map이 들어가 있습니다.
+- collection을 통째로 가져올 수도 있습니다.
+- collection 안에 collection을 바로 넣는 것이 아니라, collection 안에 document를 넣고 그 안에 collection을 넣는 방식으로 데이터를 저장합니다.
+
+## Data types
+- 웬만한 타입은 모두 데이터에 들어갈 수 있습니다.
+
+## Database locations
+- Uptime은 서버가 다운되지 않고 정상적으로 작동하는 시간입니다. Multi region을 적용함으로 안전성을 높였습니다.
+
+## Structure data
+- document에 데이터를 몰아 넣는 것보다는 Root-level collections를 권장합니다.
+- users를 rooms 안에 넣거나 rooms를 users 안에 넣지 않고 둘 다 root에 둡니다. 이는 관계형 데이터베이스와도 비슷한 구조입니다. 테이블 안에 테이블을 넣지 않기 때문입니다.
+
+## Add data
+- add 대신 set을 사용할 수도 있습니다. set은 LA라는 이름을 직접 설정하고 싶을 때 사용합니다. 단 이 LA라는 이름이 고유함을 보장해야 합니다. 보장하기 어려운 경우 add를 사용하면 자동으로 고유한 이름을 만들어줍니다.
+- Server Timestamp는 중요한 내용으로 기말고사에 나올 수 있습니다. 클라이언트의 타임스탬프를 기준으로 하면 클라이언트가 시스템 시간을 변경함에 따라 의도치 않은 조작이 발생할 수 있습니다. 따라서 서버의 타임스탬프를 기준으로 해야 합니다.
+- Increment a numeric value는 데이터베이스 수업 때 배운 트랜잭션의 개념으로 중요합니다. increment 메소드를 사용하면 트랜잭션을 사용하지 않더라도 충돌하지 않음을 보장합니다.
+
+## Delete data
+- delete() 메소드만 사용하면 데이터를 삭제할 수 있습니다.
+
+## Get data
+- get()은 내가 가져오라고 할 때만 가져오는 것입니다. 일회성입니다.
+
+## Get real-time updates
+- snapshots().listen을 사용하여 특정한 찰나의 데이터들을 수집한 다음 변화가 발생할 때마다 사용자에게 알려줄 수 있습니다. 카카오톡을 생각하면 됩니다. 일회성이 아닙니다.
+
+## Perform simple and compound queries
+- where는 조건입니다.
+- where 안에 다양한 조건을 설정할 수 있습니다.
+
+## Order and limit data
+- 데이터를 정렬하거나 몇 개만 보이게끔 설정할 수 있습니다.
+
+## Get Started with Firebase Authentication on Flutter
+- .authStateChanges().listen는 로그인, 로그아웃을 감지합니다. user == null이면 로그아웃을 한 것입니다.
+
+## Manage Users in Firebase
+- createUserWithEmailAndPassword()를 사용하면 이메일, 패스워드를 가지고 회원가입하는 것입니다.
+- FirebaseAuth.instance.currentUser != null는 유저가 로그인 상태라는 것입니다.
+- Get a user's provider-specific profile information는 유저가 제공하는 정보를 가져오는 것입니다.
+- await user?.sendEmailVerification();는 이메일 인증입니다.
+
+## Authenticate with Firebase Anonymously
+- 아마존에 있는 익명 인증 기능입니다. 로그인 하지 않아도 장바구니가 활성화 되어 있습니다. 로그인을 하면 인증된 익명의 장바구니가 이전됩니다.
+
+## Federated identity & social sign-in
+- 안드로이드 환경에서는 generate the key를 별도로 수행해야 한다는 것만 기억하세요.
+
 # Firebase Authentication
 - 소셜 로그인 기능을 제공합니다.
 - 로그인, 회원가입에 사용되는 인터페이스도 모두 제공합니다.
