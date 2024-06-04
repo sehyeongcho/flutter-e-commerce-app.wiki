@@ -184,8 +184,85 @@ void myTapHandler() {
 - 장바구니에 담거나(add), 장바구니를 비우면(removeAll) state의 데이터가 변경된 것입니다. 이를 notifyListeners() 메소드를 사용해서 listeners(watchers, consumers, subscribers)에게 알려 화면을 새로 그려줄 것을 요청합니다.
 - ChangeNotifierProvider로 위젯 트리의 조상인 MyApp을 감싸고 그 안에 state인 CartModel을 넣어준 것을 확인할 수 있습니다.
 
+## Start thinking declaratively
+- declarative는 선언형, imperative는 명령형입니다. 명령형은 값을 변경하라고 명령하는 것입니다. 예를 들어, 로그인했을 때 A님이라고 뜨게 하고 로그아웃했을 때 Guest님이라고 뜨게 하는 앱을 생각해봅시다. 앱 규모가 커지게 되면 명령형에서는 로그아웃하는 찰나에 모든 페이지에 A님을 Guest님으로 변경하는 코드를 작성해야 합니다. 이렇게 되면 앱 규모가 커짐에 따라 코드가 매우 복잡해지게 됩니다. 그러나 선언형을 사용하면 로그아웃한다는 state만 전달하면 이와 관련된 모든 페이지를 새로 그려주는 것입니다. 옛날에는 대부분 명령형이었지만 Flutter를 포함한 최근에는 선언형이 증가하고 있습니다.
+
 ## Ephemeral vs app state
 - 1개의 페이지에서만 사용되는 state일 경우에는 StatefulWidget을 사용해서 관리해야 합니다. App state가 편리하다고 해서 모든 state에 대해 적용하게 되면 변수가 무수히 많아지게 되고, 굳이 앱 전체를 새로 그릴 필요가 없는 경우에도 앱 전체를 새로 그리게 됩니다. 따라서 state의 성질에 따라 StatefulWidget, Provider 중 적절한 것을 사용해야 합니다.
+- 페이지 범위에서는 StatefulWidget을 사용하여 처리하면 됩니다.
+- 앱 범위에서는 state를 사용해야 합니다.
+
+## Simple app state management
+- MyListItem에서 장바구니에 담기 아이콘을 클릭하면 CART가 업데이트되어야 합니다.
+- CART가 업데이트되면 MyCart에서는 이 변화를 감지하고 화면을 새로 그려야 합니다.
+- 위 2가지 사항이 역으로도 적용되어야 합니다. 결론적으로, CART를 업데이트할 수 있어야 하고, 업데이트 되었음을 알릴 수도 있어야 합니다.
+```dart
+void myTapHandler() {
+  var cartWidget = somehowGetMyCartWidget();
+  cartWidget.updateWith(item);
+}
+```
+- 위 코드는 협업 시 문제점을 초래합니다. 로그인 페이지를 담당하는 동안 다른 팀에서도 수많은 페이지를 만들고 있습니다. 그 각각의 페이지를 직접 불러와서 로그인 시 업데이트해줘야 한다면, 위 코드가 엄청나게 반복될 것입니다. 심지어 다른 팀에서 기존에 있던 페이지를 삭제하게 되면 위 코드 중에서 작동하지 않는 코드가 발생할 것입니다.
+- 위 코드는 모든 페이지에 CART가 존재하고 CART에 아이템을 추가할 때마다 모든 페이지를 직접 불러와서 업데이트하는 것입니다.
+```dart
+void myTapHandler(BuildContext context) {
+  var cartModel = somehowGetMyCartModel(context);
+  cartModel.add(item);
+}
+```
+- 위 코드는 모든 페이지에 공유되는 CART라는 state를 만들고 아이템을 추가할 때 이 CART라는 state를 가져와서 추가하는 것입니다.
+- Flutter 팀에서 이를 사용하게끔 만든 내장 기능이 있지만, 이를 더 단순하게 사용할 수 있게 외부 개발자가 만든 패키지가 Provider입니다.
+- Provider를 사용하기 위해서는 아래 3가지 개념을 알아야 합니다.
+- ChangeNotifier: CART라는 state, 중요한 데이터를 가지고 있고, 이 데이터를 관리할 수 있는 메소드들도 가지고 있습니다.
+- ChangeNotifierProvider: CART라는 state를 두는 곳
+- Consumer: CART라는 state의 변화를 감지하고 다시 그리는 곳
+- add(), removeAll(): 위로 올라가는 화살표
+- notifyListeners(): 아래로 내려가는 화살표(Listener들아, Consumer들아, Subscriber들아, CART라는 state에 변화를 주었다는 걸 알리노니 들어라!)
+```dart
+void main() {
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => CartModel(),
+      child: const MyApp(),
+    ),
+  );
+}
+```
+- 앱의 구조가 단순하다면 최상위 위치에 state를 두어도 됩니다. 그러나 네이버 안에 주니어네이버가 있는 경우, 주니어네이버에서만 따로 공유하는 state가 있을 수 있기 때문에 이런 때에도 최상위에 state를 두면 안 될 것입니다.
+```dart
+void main() {
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => CartModel()),
+        Provider(create: (context) => SomeOtherClass()),
+      ],
+      child: const MyApp(),
+    ),
+  );
+}
+```
+- App State는 2개 이상 사용할 수 있습니다.
+```dart
+// DO THIS
+return HumongousWidget(
+  // ...
+  child: AnotherMonstrousWidget(
+    // ...
+    child: Consumer<CartModel>(
+      builder: (context, cart, child) {
+        return Text('Total price: ${cart.totalPrice}');
+      },
+    ),
+  ),
+);
+```
+- 업데이트가 필요한 부분만 Consumer로 둘러싸야 합니다. 업데이트가 필요하지 않은 전체 페이지를 Consumer로 둘러쌌을 때, 전체 페이지가 거대하다면 실행 시 버벅거릴 수 있습니다. 
+- Consumer 위젯으로 둘러싸는 방법이 있고, watch 메소드를 사용해 state의 변화를 감지하게 할 수도 있습니다.
+
+## List of state management approaches
+- Provider 외에도 다양한 선택지들이 있습니다.
+- Flutter는 언어가 아닙니다. Dart가 언어고 Flutter는 프레임워크입니다. 프레임워크는 원활한 협업을 제공하기 위한 틀입니다. 프레임워크를 사용하기 위해서는 프레임워크의 룰을 따라야 합니다. 그러나 프레임워크만으로 모든 것을 만들 수는 없기 때문에, 오픈소스 커뮤니티에서 다른 개발자들이 만든 라이브러리를 사용해야 합니다.
 
 ## Networking
 - 날씨 API, 주식 API를 불러오고자 할 때만 사용하면 됩니다.
