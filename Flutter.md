@@ -417,3 +417,46 @@ TextField(
 - main.dart에서 최상위 위젯으로 설정한 위젯을 보기 위해서는 app.dart로 가야 합니다.
 - app.dart에서 routes table은 주소에 이름을 지정하는 것입니다. 페이지가 많아질 경우에 페이지를 구분하기 위해서도 사용하고, dynamic linking이라고 특정 페이지를 다른 사람에게 공유할 때 다른 사람이 링크를 클릭하면 특정 페이지로 들어가지게 하기 위해서도 사용합니다.
 - MaterialApp API에서 initialRoute, routes의 쓰임새를 알 수 있습니다. Flutter 팀에서는 1~4 순서대로 찾아봅니다. 그 밑에 있는 내용이 중요한데, initialRoute 링크를 타고 가면 initialRoute의 쓰임새를 알 수 있습니다. 웹페이지에 처음 접속했는데 뒤로 가기가 가능한 경우가 있습니다. 처음 접속한 웹페이지인데 어떻게 뒤로 가기가 가능한 걸까요? 바로 deep linking 방식을 사용했기 때문입니다. initialRoute에 /a/b/c를 지정했다고 가정합시다. 그러면 시스템에서는 자동으로 /, /a, /a/b, /a/b/c 순서로 스택에 push를 해줍니다. (엄청나게 빠른 속도로 push하기 때문에 스택 상 가장 위에 있는 /a/b/c 페이지가 보이게 됩니다.) 따라서 위 코드에서 next page를 보여주기 위해 pop을 하는 것입니다. initialRoute가 /login이기 때문에 시스템이 자동으로 스택에 /, /login 순서대로 push 해줍니다. 여기서 pop을 하면 /가 보입니다. 따라서 LoginPage에서 HomePage로 가기 위해 pop을 하는 것입니다.
+
+# MDC-102 Flutter: Material Structure and Layout
+
+## 1. Introduction
+- 앱 바는 햄버거 버튼, 돋보기 모양의 아이콘, 필터 모양의 아이콘 등으로 구성되어 있습니다.
+- 바디는 ListView가 아닌 GridView로 되어 있습니다. 2개 이상의 열이 있으면 GridView입니다.
+- 각 요소는 Card로 되어 있습니다. Card 안에는 상품의 이미지, 상품의 이름, 상품의 가격이 적혀 있습니다.
+- 개발할 때 만들어가는 순서를 예의주시하기 바랍니다.
+
+## 2. Set up your Flutter development environment
+
+## 3. Download the codelab starter app
+
+## 4. Add a top app bar
+- 안드로이드의 경우 타이틀이 앱 바의 왼쪽에 정렬되고 아이폰의 경우 타이틀이 앱 바의 가운데에 정렬되는데 이는 기본적으로 이렇게 설정되어 있는 것이므로 신경쓰지 않아도 됩니다.
+- 하나하나 구현할 때마다 실행해보기 바랍니다. 한꺼번에 구현한 후 실행하여 문제가 발생하면 어느 단계에서 문제가 발생했는지 파악하는 것이 어려워집니다.
+- SemanticLabel만 알면 접근성을 지원할 수 있습니다.
+
+## 5. Add a card in a grid
+- childAspectRatio는 가로 세로 비율입니다.
+- 샘플로 Card를 하나만 만든 상태입니다.
+
+## 6. Make a card collection
+- 위에서 샘플로 Card를 하나만 만들고 잘 출력되는 것을 확인했다면 여러 개의 Card를 만들었을 때도 잘 출력되는지 확인해보고 싶을 것입니다. 지금까지는 이러한 상황에서 샘플로 만든 Card를 복사 붙여넣기해서 확인했을 것입니다. 그러나 List에 내장된 generate라는 메소드를 사용해서 count만큼 생성할 수 있습니다. 예제에서는 이를 사용하기 좋게 함수 형태로 만들었습니다. 그리고 children 자리를 _buildGridCards(10)로 교체해주면 10개의 Card가 출력됩니다.
+* List<Card>는 List of Card라 읽습니다.
+```dart
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart'; // intl은 internalization의 약자입니다.
+
+import 'model/product.dart';
+import 'model/products_repository.dart';
+```
+- OOP를 생각해보면 각 Card에 들어가는 정보는 클래스로 만들기 좋습니다. 여러 개의 정보가 한 개의 틀에 들어가 있기 때문입니다. model/product.dart에 가보면 Product라는 클래스가 만들어져 있습니다. 이는 위젯을 상속받지 않았으므로 위젯이 아니라 자바에서의 클래스와 같은 클래스입니다. isFeatured는 이벤트 상품인지 아닌지 등 특징 여부인데 이 예제에서는 사용하지 않습니다. Card에 사용되는 이미지들의 이름은 0-0.jpg부터 시작합니다.
+- 위에서 Product라는 클래스를 생성함으로 틀은 만들었습니다. 그렇다면 이제 샘플 데이터들을 만들어야 합니다. 샘플 데이터를 만들 때는 Product 타입의 오브젝트를 생성하면 됩니다. 여러 개의 샘플 데이터를 만들 것이므로 Product 타입의 오브젝트를 List 형태로 생성하면 사용하기 좋을 것입니다. 이는 model/products_repository.dart에서 확인할 수 있습니다. List<Product>를 반환하는 loadProducts 함수를 만들어놓은 것을 확인할 수 있습니다.
+- 앞에 new가 생략되어 있습니다. 따라서 이는 Product 타입의 오브젝트입니다. 여기서 120을 넣었는데 화면에는 $120.00으로 출력됩니다. 어떻게 한 것일까요? 이는 package:intl/intl.dart 패키지에 있는 위젯을 사용해서 formatter를 만들고 formatter.format(product.price)와 같이 사용하여 구현한 것입니다.
+- 위 과정을 통해 샘플 데이터를 모두 만들었다면, List<Product> products = ProductsRepository.loadProducts(Category.all);와 같이 가져다 쓸 수 있습니다.
+- 지금은 샘플 데이터가 있으므로 Empty 상태가 아니지만, 예제에서처럼 Empty 상태에 대처하는 코드를 작성하는 것이 좋습니다.
+```dart
+return products.map((product) {
+    return Card(
+```
+- products는 List<Product> 타입의 데이터입니다. 이 안에는 데이터만 있으므로 이를 화면에 출력할 때는 위젯으로 변환해주어야 합니다. List 안에서 반복문을 돌리고 싶을 때는 map 메소드를 사용하면 됩니다. products 안의 데이터 한 개를 product에 넣고 이를 Card 위젯으로 변환해주는 것을 확인할 수 있습니다. 이 안에서는 이전에는 다이아몬드 이미지 등 하드 코딩했던 것들을 오브젝트의 데이터로 치환합니다. 여기서 map은 A 타입을 B 타입으로 변환하고자 할 때 요긴하게 사용할 수 있다는 것을 알 수 있습니다.
+- 여기까지 만들었을 때 이미지가 Card에 가득 차지 않은 것을 알 수 있습니다. 어떻게 가득 차게 하여 공간을 효율적으로 사용할 수 있을까요? fit: BoxFit.fitWidth를 설정하면 됩니다. 이렇게 하면 위아래가 잘리더라도 이미지를 가로로 늘려줍니다. 복잡한 수치 계산을 할 필요가 없습니다.
