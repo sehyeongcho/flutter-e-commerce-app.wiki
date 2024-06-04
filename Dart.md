@@ -1,4 +1,4 @@
-### Basic Dart Program
+# Basic Dart Program
 - `main()`은 앱이 실행되는 시작 지점입니다.
 - `var`은 변수입니다.
 
