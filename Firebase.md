@@ -715,18 +715,18 @@ service cloud.firestore {
 - 업로드 또는 다운로드 중 네트워크가 불안정해지더라도 초기화된 후 처음부터 시작하는 것이 아니라 일시정지 했다가 재개합니다.
 - 충분히 큰 용량을 제공합니다.
 
-# Flutter에서 Cloud Storage 시작하기
+## Flutter에서 Cloud Storage 시작하기
 - Storage를 이해하는 좋은 방법으로는 구글 드라이브를 생각하면 됩니다. 파일을 업로드 및 다운로드할 수 있고, 파일을 볼 수 있고, 파일의 링크를 공유할 수 있습니다.
 
-## Cloud Storage 설정
+### Cloud Storage 설정
 ```dart
 final storage = FirebaseStorage.instance;
 ```
 - 클라우드 서비스를 사용하는 방법은 모두 동일합니다. 클라우드 서비스 중 사용하고자 하는 특정 서비스의 인스턴스를 가져오면 됩니다. 위 코드에서는 지구 반대편에 있을 수도 있는 클라우드 서비스 중 FirebaseStorage 서비스의 인스턴스를 가져왔습니다.
 
-# Flutter에서 Cloud Storage 참조 만들기
+## Flutter에서 Cloud Storage 참조 만들기
 
-## 참조 만들기
+### 참조 만들기
 - 구글 드라이브에 접속하면 내 저장소에 루트라는 개념이 존재하고 하위 폴더도 존재합니다. 대부분의 경우, 처음 접속하면 뜨는 위치가 루트입니다.
 - 기본적으로 폴더 또는 파일을 제어하기 위해서는 폴더 또는 파일에 대한 참조를 만들어야 합니다. 이는 폴더 또는 파일을 가리키는 포인터의 개념입니다.
 
@@ -750,9 +750,9 @@ final spaceRef = storageRef.child("images/space.jpg");
 - 파일을 보기 좋게 관리하기 위해서는 폴더를 사용하는 것이 좋습니다. 예를 들어, 호텔을 소개하는 이미지와 고객이 후기에 올리는 호텔 사진은 서로 다른 폴더에 구분해서 저장되게 하는 것이 좋습니다.
 - 업로드, 다운로드는 모두 복사의 개념입니다. From, To 또는 Source, Destination을 정하는 점에서 말입니다. 업로드는 클라이언트(From 또는 Source)의 폴더 또는 파일을 서버(To, Destination)에 복사하는 것입니다. 다운로드는 서버(From 또는 Source)의 폴더 또는 파일을 클라이언트(To, Destination)에 복사하는 것입니다. 따라서 From, To 또는 Source, Destination을 잘 지정해주기만 하면 업로드, 다운로드는 원활하게 수행할 수 있습니다.
 
-# Flutter에서 Cloud Storage로 파일 업로드
+## Flutter에서 Cloud Storage로 파일 업로드
 
-## 파일 업로드
+### 파일 업로드
 ```dart
 // Create a storage reference from our app
 final storageRef = FirebaseStorage.instance.ref();
@@ -769,7 +769,7 @@ assert(mountainsRef.fullPath != mountainImagesRef.fullPath);
 ```
 - 위 코드에서는 클라이언트의 이미지 파일을 "images" 폴더 안에 "mountains.jpg"라는 이름으로 업로드하기 위한 참조를 생성했습니다.
 
-## 파일에서 업로드
+### 파일에서 업로드
 ```dart
 Directory appDocDir = await getApplicationDocumentsDirectory();
 String filePath = '${appDocDir.absolute}/file-to-upload.png';
@@ -792,14 +792,14 @@ UploadTask? task = await uploadFile(file);
 
 - <문자열에서 업로드>, <원시 데이터 업로드> 기능도 제공하지만 수업에서 사용하지는 않습니다. 문자열, 원시 데이터를 파일의 형태로 저장할 수 있습니다. 수업에서는 putFile()만 사용합니다.
 
-## 다운로드 URL 가져오기
+### 다운로드 URL 가져오기
 ```dart
 await mountainsRef.getDownloadURL();
 ```
 - 중요한 기능입니다. SNS에서는 업로드한 이미지를 사용자에게 보여주어야 하기 때문입니다. 사용자에게 보여주기 위해서는 Image.network()를 사용해야 하고 이미지의 URL을 전달해주어야 합니다. 위 코드는 참조가 가리키는 클라우드의 폴더 또는 파일의 URL을 받아오는 코드입니다. 받아온 URL은 데이터베이스(Firestore)에 저장하는 것이 좋습니다. 왜냐하면 URL이 필요할 때마다 위 코드를 호출하게 되면 참조가 가리키는 클라우드를 탐색해야 하기 때문입니다. 처음 URL을 받아왔을 때 데이터베이스에 저장하게 되면, 이를 바로 사용할 수 있으므로 불필요한 클라우드 탐색을 줄일 수 있습니다. 데이터베이스에 저장하지 않고 매번 URL을 받아오기 위해 클라우드를 탐색하게 되면 버벅거림 현상이 발생할 수도 있습니다.
 - 예를 들어, A 호텔의 이미지를 업로드하는 상황을 생각해봅시다. Firestore 데이터베이스에는 A 호텔에 대한 정보가 hotels라는 이름의 Collection에 Document로 저장되어 있을 것입니다. 이 Document에 A 호텔의 이미지의 URL을 저장하면 되는 것입니다.
 
-## 파일 메타데이터 추가
+### 파일 메타데이터 추가
 - 구글 드라이브에 저장된 파일의 세부정보를 클릭하면 파일의 소유자, 파일에 대한 권한을 가진 사용자 등 파일에 대한 정보를 확인할 수 있습니다. 이를 파일 메타데이터라 합니다.
 
 ```dart
@@ -813,41 +813,39 @@ try {
 ```
 - putFile()을 할 때 file 뿐만 아니라 파일의 contentType이 image/jpeg라는 메타데이터를 함께 Storage에 업로드할 수 있습니다. 불가피한 경우에는 이렇게 할 수도 있지만, 대부분의 경우 데이터베이스에 저장하는 것을 권장합니다.
 
-## 업로드 관리
+### 업로드 관리
 - 고용량의 파일을 업로드하는 경우 업로드를 일시정지, 재개, 취소할 수 있어야 합니다. 터널을 지나는 등 네트워크가 원활하지 않은 상황에서 진행되던 업로드를 일시정지하지 못해 매번 취소된다면 매우 불편하기 때문입니다.
 
-## 업로드 진행률 모니터링
+### 업로드 진행률 모니터링
 - 업로드 진행률 모니터링을 확인할 수 있고, 각 상태에 따라 적절한 동작을 지정해줄 수 있습니다.
 
-# Flutter에서 Cloud Storage로 파일 다운로드
+## Flutter에서 Cloud Storage로 파일 다운로드
 
-## 참조 만들기
+### 참조 만들기
 - 업로드를 할 때는 참조가 Destination이었지만, 다운로드를 할 때는 참조가 Source입니다. 서버의 파일을 클라이언트로 복사하려는 것이기 때문입니다.
 
-## 로컬 파일로 다운로드
+### 로컬 파일로 다운로드
 ```dart
 final downloadTask = islandRef.writeToFile(file);
 ```
 - Source(islandRef)를 Destination(file)에 write(다운로드)하는 코드입니다.
 
-# Flutter에서 Cloud Storage로 파일 메타데이터 사용
+## Flutter에서 Cloud Storage로 파일 메타데이터 사용
 - 저장한 파일 메타데이터를 getMetadata() 함수를 통해 확인하고, updateMetadata() 함수를 통해 업데이트할 수 있습니다.
 
-# Flutter에서 Cloud Storage로 파일 삭제
+## Flutter에서 Cloud Storage로 파일 삭제
 - 삭제할 폴더 또는 파일에 대한 참조를 생성하여 delete() 함수를 호출하면 삭제할 수 있습니다.
 
-# Flutter에서 Cloud Storage로 파일 나열
+## Flutter에서 Cloud Storage로 파일 나열
 - listAll() 함수를 통해 파일 목록을 조회할 수 있습니다.
 
-# Cloud Storage용 보안 규칙 언어의 핵심 구문 알아보기
+## Cloud Storage용 보안 규칙 언어의 핵심 구문 알아보기
 - Storage에서도 Firestore에서처럼 Security Rule을 설정할 수 있습니다.
 
-# firebase_storage 11.1.2
+## firebase_storage 11.1.2
 - https://pub.dev/packages/firebase_storage/example
 - 오른쪽에 있는 Repository (GitHub) 링크에 있는 example 폴더를 통해 예제를 직접 경험함으로 패키지를 학습할 수도 있습니다.
-
 - Comment를 형식에 맞게 작성하면 자동으로 Documentation으로 변환되게 할 수 있습니다.
-
 - FutureBuilder는 일회성으로, StreamBuilder는 연속성으로 데이터를 읽습니다.
 - future에서는 get() 함수를 사용합니다. stream에서는 snapshots() 함수를 사용합니다.
 - isFutre 변수는 일회성으로 읽을지, 연속성으로 읽을지 정하는 변수입니다.
