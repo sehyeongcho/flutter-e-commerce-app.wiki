@@ -19,7 +19,7 @@
 # Building layouts
 - 앱의 레이아웃이 4개의 큰 요소로 구성되어 있습니다.
 
-# Step 0: Create the app base code
+# Create the app base code
 - 각종 아이콘들이 내장되어 있는 material을 import 합니다.
 - main() 안에는 runApp 코드 한 줄만 있기 때문에 =>를 사용해 간결하게 작성합니다.
 - MyApp 클래스는 StatelessWidget 클래스를 상속 받습니다. 이를 통해 state가 있는 위젯이 있고 없는 위젯이 있다는 것을 알 수 있습니다.
@@ -149,6 +149,3 @@
 - 새로운 페이지에 데이터를 전달할 때 사용합니다.
 - 예제에서 Todos에서 Todo 4를 클릭하면 새로운 페이지의 앱 바와 바디에 적용되는 것을 확인할 수 있습니다.
 - push를 할 때 DetailScreen 생성자에 파라미터를 전달하면 됩니다.
-
-# Networking
-- 날씨 API, 주식 API를 불러오고자 할 때만 사용하면 됩니다.
