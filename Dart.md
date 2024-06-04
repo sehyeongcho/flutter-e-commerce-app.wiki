@@ -2,53 +2,53 @@
 - `main()`은 앱이 실행되는 시작 지점입니다.
 - `var`은 변수입니다.
 
-### Built-in types
+# Built-in types
 - 보통은 array라 부르는 것을 Dart 언어에서는 list라 부릅니다.
 
-### Variables
+# Variables
 - map의 또 다른 이름은 dictionary입니다. 기존의 list처럼 index로 찾지 않고 key로 찾기 때문입니다.
 
-### Parameters
+# Parameters
 - 기존의 언어에서는 여러 개의 parameter가 있는 경우 순서로만 구분했습니다. 따라서 첫 번째 parameter와 열 번째 parameter를 입력해야 하는 경우 두 번째부터 아홉 번째까지의 parameter 도한 모두 입력해야 합니다. 그러나 named parameter를 사용하면 필요한 parameter만 입력할 수 있습니다.
 - optional이기 때문에 기존의 방식처럼 입력해도 됩니다.
 
-### Functions as first-class objects
+# Functions as first-class objects
 - function을 parameter로 전달할 수 있습니다. function을 object로 간주하는 것입니다. for 반복문을 작성하지 않아도 되므로 간단합니다.
 
-### Functions
+# Functions
 - `=>` 기호는 body가 한 줄인 function을 표현할 때 사용합니다. `=> expr`은 `{ return expr; }`과 같습니다.
 
-### Anonymous functions
+# Anonymous functions
 - `forEach` 안의 function이 이름이 없는 것을 알 수 있습니다.
 - 다른 곳에서 호출할 일이 없는 function인 경우에 사용합니다.
 
-### If and else
+# If and else
 - `expr1 ?? expr2`: expr1이 null이 아니면 expr1을 사용합니다. expr1이 null이면 expr2를 사용합니다. 이는 expr2를 default 값으로 사용하고 싶을 때 사용합니다. 로그인 하기 전에 guest로 표시하고 싶을 때 사용할 수 있습니다.
 - Dart 언어에서 `?`는 null과 관련이 있습니다.
 
-### Assert
+# Assert
 - 당연히 참이어야 하는 부분을 점검하기 위해 사용합니다. 거짓이면 프로그램을 멈춥니다.
 - assert는 개발 환경에서만 동작하고 앱 스토어에서는 동작하지 않습니다. 따라서 앱 스토어에 출시한 이후에 assert로 인한 불필요한 오류를 방지할 수 있습니다.
 - assert 안에는 boolean을 넣습니다.
 
-### Using class members
+# Using class members
 - p가 null인 경우 p.y는 존재할 수 없으므로 null exception이 발생합니다. 이를 방지하기 위해 기존의 언어에서는 if 조건문을 작성했는데 이를 `?` 하나로 간단하게 표현할 수 있습니다.
 
-### Named constructors
+# Named constructors
 - 기존의 constructor보다 간단하게 표현되어 있는 것을 확인할 수 있습니다.
 - named constructor를 사용하면 코드의 가독성을 높일 수 있습니다. Point(0, 0)과 같이 사용해야 하는 것을 Point.origin()으로 사용하게 되면 영어를 읽듯이 코드를 읽을 수 있게 됩니다.
 
-### Adding features to a class: mixins
+# Adding features to a class: mixins
 - 상속은 코드를 재사용하고 싶을 때 사용합니다. 기존에 한 부모로부터만 상속받을 수 있는 한계를 해소하기 위해 나온 것이 mixins입니다. with를 사용해 여러 부모로부터 상속받을 수 있습니다. 이 때도 주 부모가 하나인 것은 동일합니다.
 
-### Using generic methods
+# Using generic methods
 - generic을 사용하면 타입을 제한해서 협업 시 자신의 의도를 명확하게 표현하고 예외를 방어할 수 있습니다.
 - generic을 사용하면 각 타입에 대해 동일한 내용의 함수 또는 클래스를 반복해서 생성해야 하는 경우 불필요한 반복을 줄일 수 있습니다.
 
-### Libraries and visibility
+# Libraries and visibility
 - 코드가 길어지는 경우 변수를 public으로 선언했는지 private로 선언했는지를 확인하기 위해서는 스크롤을 올려서 매번 확인해야 합니다. 이 번거로움을 줄이기 위해 변수 앞에 `_`를 붙여 private임을 표시합니다.
 
-### Asynchrony support
+# Asynchrony support
 - 코드가 line by line으로 실행되어 사용자가 코드의 특정 단계를 수행하지 않으면 다음 단계로 넘어가지 않는 것을 동기식 코드라 합니다.
 - 그러나 웹이나 앱에서 모든 요소가 다 로딩이 되었는데 몇 개의 요소만 로딩 중인 경우, 수십개의 버튼 중 어떤 버튼이 눌릴 지를 예측할 수 없는 경우에는 비동기식 코드로 구현된 것입니다. 순서 상관 없이 특정한 요청에 대해 특정한 코드를 실행하는 것입니다. 만약 이를 동기식 코드로 구현하려면 무한 루프를 사용해야 할 것입니다.
 - 카카오톡의 경우 새로고침을 하더라도 상대가 메시지를 보내면 계속해서 창이 바뀝니다. 이는 Stream입니다. Future는 일회성이고, Stream은 물줄기처럼 연속적입니다.
