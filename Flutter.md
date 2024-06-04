@@ -172,6 +172,20 @@ void myTapHandler() {
 - 사용자가 MyListItem을 담고자 add를 클릭하면 CART에 담겨야 합니다. 그러나 CART는 MyApp에 있는데 어떻게 담을 수 있을까요? 한 가지 방법은 add가 클릭됐을 때 MyListItem이 호출할 수 있는 콜백 함수를 제공하는 것입니다. 그러나 이 방법을 사용하면 다양한 위치에서 수정해야 하는 앱 상태의 경우, 많은 콜백을 전달해야 합니다. 즉, 조상에서 앱 상태를 다루는 콜백 함수를 선언한 후, 이 함수를 생성자로 계속해서 전달하면 자식들은 위젯을 생성할 때마다 파라미터로 함수를 전달 받게 되니 조상과 연결되어 CART에 담을 수 있게 됩니다. 그러나 이렇게 하면 API를 다 망치게 됩니다. 위젯 트리가 어떤 형태로 뻗어나갈지 알 수 없고, 생성자에게 전달해야 하는 파라미터의 수에 변동이 생길 수 있기 때문입니다. 이러한 문제를 해결하면서 상태를 관리할 수 있게 하는 것이 Provider입니다.
 - 위젯 트리의 조상인 MyApp을 ChangeNotifierProvider로 감싸고 CART에 해당하는 CartModel을 생성했기 때문에 모든 위젯에서 CART에 접근할 수 있게 됩니다.
 - Consumer<CartModel>과 같이 작성하면 CartModel에 접근할 수 있게 됩니다. Consumer가 요구하는 것은 builder 뿐인데, builder는 ChangeNotifier가 변경되었을 때만 호출됩니다. 즉, notifyListeners()을 호출하게 되면 리스너들에게 변경되었음을 알리게 되므로 리스너에 해당하는 모든 Consumer 위젯의 builder 메소드가 호출됩니다.
+- 화면에 영향을 주는 데이터를 state라 합니다. (로그인, 로그아웃, 장바구니에 담기 등) 1개의 페이지에만 있는 state일 경우 변경되었을 때 다시 그려달라고 요청하면 되므로 StatefulWidget으로 처리할 수 있습니다. 그러나 2개 이상의 페이지에서 state를 공유해야 하는 경우가 골칫거리였고, 수많은 방법론들이 나오게 됩니다.
+- 한 개의 state를 변경함으로 인해 100개의 페이지에 영향을 끼쳐야 하는 경우들이 있습니다. 예를 들어, 최근에는 흔하게 볼 수 있는 페이지가 100개가 넘어가는 웹 사이트의 경우, 'Guest님 안녕하세요'라고 뜨던 것이 로그인을 하게 되면 100개가 넘어가는 모든 페이지에서 '조세형님 안녕하세요'라고 뜨게 해야 합니다. 이전에는 이를 위와 같이 처리했습니다.
+- 위 코드는 위젯의 레퍼런스를 가져오는 코드 한 줄, 가져온 위젯을 업데이트하는 코드 한 줄, 총 두 줄의 코드로 구성되어 있습니다. 이러한 코드를 100번 넘게 작성해야 합니다. 이렇게 할 시 문제점은 협업을 할 때 어디까지 작성했는지를 공유하면서 누락된 게 없는지 꼼꼼하게 확인해야 한다는 점, 팀원 중 한 명이 위젯을 지운 후 소통하는 걸 깜빡했을 시 어제만 해도 잘 돌아가던 코드가 먹통이 될 수 있다는 점입니다. 이렇게 코드가 분리되어 있지 않고 강하게 결합되어 있는 경우(tightly coupling)는 협업 시 비효율적입니다.
+- 이를 해결할 수 있는 가장 간단한 방법이 Provider입니다.
+- CART는 state입니다. State가 모든 위젯에 영향을 끼칠 수 있게 하려면 위젯 트리의 조상에 있어야 합니다. State는 Model이라고도 합니다. 데이터를 관리하는 부분은 모두 CART 안에 있습니다.
+- MyListItem 위젯에서 CART에 영향을 끼칠 수 있어야 하고, CART에서도 MyListItem 위젯, MyCart 위젯 등에 영향을 끼칠 수 있어야 합니다.
+- ChangeNotifier는 CART(state)입니다. 자신이 변경되었음을 알려주어야 하기 때문입니다. 클래스 명이 CartModel인 이유는 MVC 패턴에서 Model이 데이터를 관리하는 영역이기 때문입니다. State, Model 모두 데이터를 관리하는 영역이기에 용어를 혼용해서 사용합니다.
+- ChangeNotifierProvider는 CART를 MyApp에 넣기 위해 사용합니다.
+- CART를 계속 watch하면서 CART가 변경될 때마다 화면을 새로 그리게 하는 방법이 있고, CART에서 자신이 변경되었다고 Consumer에게 알려주면 화면을 새로 그리게 하는 방법이 있습니다. 예제에서는 CartModel이 자신이 변경되었다고 Consumer에게 알려주면 builder가 호출되어 총 가격이 화면에 새로 그려지게 됩니다. 이름이 Consumer인 이유는 state의 데이터가 변경되었음을 알려줄 때 변경된 데이터를 소비하면서 화면에 새로 그리기 때문입니다.
+- 장바구니에 담거나(add), 장바구니를 비우면(removeAll) state의 데이터가 변경된 것입니다. 이를 notifyListeners() 메소드를 사용해서 listeners(watchers, consumers, subscribers)에게 알려 화면을 새로 그려줄 것을 요청합니다.
+- ChangeNotifierProvider로 위젯 트리의 조상인 MyApp을 감싸고 그 안에 state인 CartModel을 넣어준 것을 확인할 수 있습니다.
+
+## Ephemeral vs app state
+- 1개의 페이지에서만 사용되는 state일 경우에는 StatefulWidget을 사용해서 관리해야 합니다. App state가 편리하다고 해서 모든 state에 대해 적용하게 되면 변수가 무수히 많아지게 되고, 굳이 앱 전체를 새로 그릴 필요가 없는 경우에도 앱 전체를 새로 그리게 됩니다. 따라서 state의 성질에 따라 StatefulWidget, Provider 중 적절한 것을 사용해야 합니다.
 
 ## Networking
 - 날씨 API, 주식 API를 불러오고자 할 때만 사용하면 됩니다.
@@ -224,3 +238,41 @@ runApp(MyApp());
 - Theme.of(context)는 무엇일까요? 예를 들어, 네이버의 기본 색은 녹색입니다. 그러나 네이버 하위의 주니어네이버의 경우 기본 색이 노란색이라고 합시다. 그러면 context를 사용하게 되면 위로 올라가다가 Theme를 만나게 되면 해당 Theme를 적용합니다. 따라서 주니어네이버 하위 위젯들은 모두 올라가다가 노란색으로 지정된 Theme를 만나게 될 것이기 때문에 노란색이 되고, 주니어네이버의 하위 위젯이 아닌 위젯들은 끝까지 올라가서야 녹색으로 지정된 Theme를 만나게 될 것이기 때문에 녹색이 됩니다. 즉, 이 context 안에서의 Theme으로 설정하겠다는 것입니다.
 - copyWith은 수많은 textTheme의 property 중 일부만 바꾸기 위한 것입니다. color만 변경하기 위해 copyWith을 사용한 것을 확인할 수 있습니다.
 - 접근성을 고려해 사용자 친화적인 앱을 만들기 위해 다양한 기능들을 지원하고 있습니다.
+- Widget inspector를 사용해 위젯 디버깅을 할 수 있습니다. 예제에서 widget inspector를 사용해 가운데 정렬이 되지 않는 이유가 가로의 범위가 한정되어 있기 때문이라는 것을 확인할 수 있습니다. 따라서 이를 Center로 감싸주면 가로의 범위가 전체 범위로 확장되어 가운데 정렬을 할 수 있게 됩니다.
+- Column을 Center로 감쌀 때 잘라내기, 붙여넣기 등의 작업을 하지 않고 리팩토링으로 간단하게 할 수 있습니다.
+- lightstream과 Next 사이에 여백을 주고자 할 때 lightstream 아래에 margin을 설정하거나 Next 위에 margin을 설정할 필요 없이 사이에 SizedBox를 넣음으로 수행할 수 있습니다. 이 방법이 직관적입니다.
+
+## 6. Add functionality
+- Home 페이지에서 Like 버튼을 누르면 Home 페이지의 Like 옆의 하트 모양 아이콘이 꽉 찬 하트 모양 아이콘으로 변경되어야 하고, 해당 단어가 Favorites 페이지에 저장되어야 하므로 합성어 리스트는 2개의 페이지에서 공유하는 state입니다. 따라서 state는 ChangeNotifier이므로 이 안에 합성어 리스트를 저장하기 위한 변수를 선언해야 합니다.
+- toggle은 켜고 끄는, 넣고 빼는 등의 동작을 의미합니다. 예제에서는 Like를 눌렀다가 다시 누르는 동작에 해당합니다.
+- notifyListeners()는 이 state를 사용하는 페이지가 얼마나 되는지 알 수 없지만 자신이 바뀌었다는 것을 모든 listeners(watchers, subscribers, consumers)에게 알립니다.
+- Like 버튼과 Next 버튼을 한 줄에 나열해야 하므로 Row로 감싸야 합니다. 리팩토링을 사용해 간편하게 감쌀 수 있습니다.
+- Like 버튼을 누를 때마다 toggleFavorite 메소드를 호출해야 합니다.
+- 이 예제에서 아쉬운 점은 icon을 따로 선언하지 않고 ternary operator로 대체할 수 있었다는 점입니다. icon을 따로 선언하고 이 icon을 사용하게 될 경우, 선언한 위치와 사용하는 위치 사이가 길어질 경우 코드를 읽을 때 스크롤을 위아래로 움직여가며 이해해야 하므로 불편합니다. 이것이 익명 함수, fat arrow와 같은 한 줄 코드를 사용하는 이유입니다.
+
+## 7. Add navigation rail
+- 집 모양 아이콘, 하트 모양 아이콘이 위치한 곳이 navigation rail입니다. 화면을 줄이면 아래로 내려가고 화면을 늘리면 아이콘 옆에 텍스트가 표시됩니다. 이렇게 짜는 것을 responsive하게 짠다고 합니다.
+- selectedIndex는 기본으로 어떤 것을 선택하게 할 것인 지에 대한 것입니다. 예제에서는 0으로 설정되어 있으므로 기본으로 Home 페이지가 선택되어 있습니다.
+- extended가 false이므로 텍스트는 보이지 않고 아이콘만 보입니다.
+- Expanded는 남은 여백을 누가 차지할 지에 대한 것입니다.
+- StatelessWidget을 StatefulWidget으로 변경할 때도 리팩토링을 사용해서 간편하게 변경할 수 있습니다.
+- StatefulWidget에서 사용하는 setState 메소드는 새로 그려달라고 요청하는 메소드입니다. 따라서 예제에서 onDestinationSelected 되었을 때 selectedIndex에 value를 할당하고 새로 그려달라고 요청합니다. 이를 실행하면 navigation rail에서 페이지를 클릭했을 때 선택되었다는 표시가 뜨는 것을 확인할 수 있습니다.
+- switch 문을 사용해서 navigation rail에서 페이지를 선택할 때 대응하는 페이지를 보여주게 할 수 있습니다. 아직까지는 Favorites 페이지에 대응하는 페이지를 만들지 않았으므로 Placeholder 위젯으로 대체한 것을 확인할 수 있습니다.
+- Responsive하게 만들기 위해서는 LayoutBuilder 위젯을 사용하면 됩니다.
+- 600 이상이면 extended가 true가 되어 label이 보이게 되고, 미만이면 false가 되어 보이지 않게 됩니다.
+
+## 8. Add a new page
+- Placeholder를 대체할 페이지는 state를 사용해야 하는 페이지입니다. 합성어 리스트가 한 줄로 나열되므로 ListView, GridView 중 ListView를 사용해야 합니다.
+- list 안에 for 문을 넣을 수 있습니다. 따라서 for 문과 list가 분리되어 코드를 위아래로 오가며 불편하게 이해할 필요 없이 책을 읽듯이 자연스럽게 이해할 수 있습니다. 익명 함수, ternary operator, fat arrow 모두 이러한 불편함을 해소하기 위한 것입니다.
+- messages는 list of string입니다. 위 코드를 map 메소드를 사용해 한 줄로 간결하게 표현할 수 있습니다. map 메소드는 message에서 반복문을 돌리면서 messages에서 m을 받아 Text(m)을 반환합니다. messages의 모든 string 타입의 element들을 Text 위젯으로 변환해주는 것입니다.
+- 이 예제에서는 Consumer, watch 2가지 방법 중 watch 방법을 사용했습니다.
+- ListView를 사용할 때 리스트를 나열하기 위해 ListTile을 주로 사용합니다.
+- left 대신 leading, right 대신 trailing이라는 표현을 사용하는 이유는 아랍어처럼 오른쪽에서 왼쪽으로 쓰는 언어도 있기 때문입니다.
+
+## 9. Next steps
+- Home 페이지에서 Next 버튼을 누르면 위에 HistoryListView가 보입니다.
+- Favorites 페이지에서 ListView가 GridView로 바뀌었습니다.
+- 화면이 좁아졌을 때 navigation rail이 아래로 내려가는 것을 통해 LayoutBuilder 안에 새로운 코드가 추가되었음을 추측할 수 있습니다.
+- onTap, onDestinationSelected는 비슷한 개념입니다.
+- semanticLabel은 시각 장애인을 위한 것입니다.
+- HistoryListView 클래스는 예쁘게 꾸미고 싶다면 보면 됩니다.
