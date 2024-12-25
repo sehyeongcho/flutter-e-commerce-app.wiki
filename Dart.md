@@ -9,7 +9,7 @@
 - map의 또 다른 이름은 dictionary입니다. 기존의 list처럼 index로 찾지 않고 key로 찾기 때문입니다.
 
 # Parameters
-- 기존의 언어에서는 여러 개의 parameter가 있는 경우 순서로만 구분했습니다. 따라서 첫 번째 parameter와 열 번째 parameter를 입력해야 하는 경우 두 번째부터 아홉 번째까지의 parameter 도한 모두 입력해야 합니다. 그러나 named parameter를 사용하면 필요한 parameter만 입력할 수 있습니다.
+- 기존의 언어에서는 여러 개의 parameter가 있는 경우 순서로만 구분했습니다. 따라서 첫 번째 parameter와 열 번째 parameter를 입력해야 하는 경우 두 번째부터 아홉 번째까지의 parameter 또한 모두 입력해야 합니다. 그러나 named parameter를 사용하면 필요한 parameter만 입력할 수 있습니다.
 - optional이기 때문에 기존의 방식처럼 입력해도 됩니다.
 
 # Functions as first-class objects
